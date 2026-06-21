@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speaking Quest — Talk with Sofía</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Speaking Quest — デザイントークン（Grammar Quest の宇宙テーマを継承）
+   ============================================================ */
+:root{
+  --bg:        #080b16;
+  --bg-2:      #0d1326;
+  --surface:   rgba(22,28,48,.66);
+  --surface-2: #161c30;
+  --border:    rgba(120,140,200,.18);
+  --text:      #e9edff;
+  --muted:     #8a93b8;
+  --cyan:      #2ee6ff;   /* 発話中（マイク作動）のサイン */
+  --coral:     #ff8f5c;   /* ALT Sofía の温かみ */
+  --violet:    #8b7bff;
+  --green:     #4ade80;
+  --display: "Space Grotesk", system-ui, sans-serif;
+  --jp: "Noto Sans JP", system-ui, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--jp);
+  color:var(--text);
+  background:
+    radial-gradient(1200px 700px at 80% -10%, rgba(139,123,255,.16), transparent 60%),
+    radial-gradient(900px 600px at 0% 110%, rgba(46,230,255,.10), transparent 55%),
+    linear-gradient(180deg, var(--bg-2), var(--bg));
+  min-height:100%;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+/* 星 */
+.stars{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.5;animation:tw 4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:.8}}
+
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:28px 20px 56px;min-height:100vh;display:flex;flex-direction:column}
+
+/* ヘッダー */
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.brand .logo{font-family:var(--display);font-weight:700;letter-spacing:.04em;font-size:1.05rem}
+.brand .logo b{color:var(--cyan)}
+.brand .tag{margin-left:auto;font-size:.72rem;color:var(--muted);border:1px solid var(--border);padding:4px 10px;border-radius:999px}
+
+/* 画面共通カード */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:26px;backdrop-filter:blur(10px);box-shadow:0 24px 60px -30px rgba(0,0,0,.8)}
+.screen{flex:1;display:flex;flex-direction:column;justify-content:center;animation:fade .5s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hidden{display:none!important}
+
+/* タイトル画面 */
+.eyebrow{font-family:var(--display);text-transform:uppercase;letter-spacing:.22em;font-size:.72rem;color:var(--cyan)}
+h1{font-family:var(--display);font-weight:700;font-size:2.1rem;line-height:1.1;margin:10px 0 6px}
+.lead{color:var(--muted);font-size:.98rem;line-height:1.7;margin-bottom:22px}
+.alt-intro{display:flex;align-items:center;gap:14px;background:rgba(255,143,92,.08);border:1px solid rgba(255,143,92,.25);border-radius:16px;padding:14px 16px;margin-bottom:24px}
+.alt-avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:1.7rem;background:radial-gradient(circle at 30% 25%, #ffd0b0, var(--coral));flex-shrink:0}
+.alt-intro .who{font-weight:700}
+.alt-intro .who small{display:block;font-weight:400;color:var(--muted);font-size:.8rem;margin-top:2px}
+
+/* ボタン */
+.btn{font-family:var(--jp);font-weight:700;border:none;border-radius:14px;padding:15px 22px;font-size:1rem;cursor:pointer;transition:transform .12s ease, box-shadow .2s ease, opacity .2s;width:100%}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:linear-gradient(135deg, var(--cyan), var(--violet));color:#04111c;box-shadow:0 14px 34px -14px rgba(46,230,255,.7)}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-coral{background:linear-gradient(135deg,#ffb98c,var(--coral));color:#3a1404;box-shadow:0 14px 34px -16px rgba(255,143,92,.7)}
+.btn-row{display:flex;gap:12px;margin-top:14px}
+.btn-row .btn{width:auto;flex:1}
+
+/* テーマ選択 */
+.topic-grid{display:grid;gap:14px;margin-top:6px}
+.topic{display:flex;align-items:center;gap:16px;text-align:left;background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:18px;cursor:pointer;transition:transform .14s ease,border-color .2s ease,background .2s}
+.topic:hover{transform:translateY(-2px);border-color:var(--cyan);background:#1b2238}
+.topic .ico{width:50px;height:50px;border-radius:13px;display:grid;place-items:center;font-size:1.6rem;background:rgba(46,230,255,.1);flex-shrink:0}
+.topic .t-en{font-family:var(--display);font-weight:600;font-size:1.12rem}
+.topic .t-jp{color:var(--muted);font-size:.82rem;margin-top:2px}
+
+/* 会話画面 */
+.conv-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.conv-top .alt-avatar{width:44px;height:44px;font-size:1.4rem}
+.conv-top .name{font-weight:700;line-height:1.2}
+.conv-top .name small{display:block;color:var(--muted);font-size:.74rem;font-weight:400}
+.progress{height:5px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin:0 0 22px}
+.progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));border-radius:999px;transition:width .4s ease}
+
+.bubble{background:var(--surface-2);border:1px solid var(--border);border-left:3px solid var(--coral);border-radius:14px;padding:18px 18px 16px;margin-bottom:8px}
+.bubble .q-label{font-family:var(--display);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--coral);margin-bottom:8px}
+.bubble .q-text{font-family:var(--display);font-weight:500;font-size:1.32rem;line-height:1.45}
+.q-tools{display:flex;gap:10px;margin:10px 0 26px}
+.chip{font-family:var(--jp);font-size:.8rem;color:var(--muted);background:transparent;border:1px solid var(--border);border-radius:999px;padding:7px 13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:color .2s,border-color .2s}
+.chip:hover{color:var(--text);border-color:var(--cyan)}
+.chip.on{color:var(--cyan);border-color:var(--cyan)}
+
+/* マイクと脈打つリング（このアプリの“見せ場”） */
+.mic-stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+.mic-btn{position:relative;width:108px;height:108px;border-radius:50%;border:none;cursor:pointer;display:grid;place-items:center;font-size:2.3rem;
+  background:radial-gradient(circle at 35% 30%, #1d2742, #0e1426);color:var(--text);
+  box-shadow:0 16px 40px -18px rgba(0,0,0,.9), inset 0 0 0 1px var(--border);transition:transform .15s}
+.mic-btn:active{transform:scale(.96)}
+.mic-btn .ring{position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--cyan);opacity:0}
+.mic-btn.listening{background:radial-gradient(circle at 35% 30%, #0c3a45, #06212a);color:var(--cyan)}
+.mic-btn.listening .ring{animation:pulse 1.5s ease-out infinite}
+.mic-btn.listening .ring:nth-child(2){animation-delay:.5s}
+.mic-btn.listening .ring:nth-child(3){animation-delay:1s}
+@keyframes pulse{0%{opacity:.7;transform:scale(.85)}100%{opacity:0;transform:scale(1.5)}}
+.mic-label{font-size:.9rem;color:var(--muted);min-height:1.2em;text-align:center}
+.mic-label b{color:var(--cyan)}
+
+/* 文字起こし */
+.transcript{margin-top:18px;min-height:64px;background:rgba(46,230,255,.05);border:1px dashed rgba(46,230,255,.3);border-radius:14px;padding:15px 16px;font-size:1.05rem;line-height:1.6;color:var(--text)}
+.transcript:empty::before{content:"あなたの英語がここに表示されます";color:var(--muted);font-size:.9rem}
+.transcript .interim{color:var(--muted)}
+.you-tag{font-family:var(--display);font-size:.66rem;letter-spacing:.16em;color:var(--cyan);text-transform:uppercase;display:block;margin-bottom:6px}
+
+/* タイプ入力フォールバック */
+.type-fallback{margin-top:14px}
+.type-fallback textarea{width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:var(--jp);font-size:1rem;padding:12px 14px;resize:vertical;min-height:60px}
+.type-fallback textarea:focus{outline:none;border-color:var(--cyan)}
+.note{font-size:.78rem;color:var(--muted);margin-top:8px;line-height:1.5}
+
+/* 結果画面 */
+.review-item{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.review-item .rq{color:var(--coral);font-family:var(--display);font-weight:500;font-size:.98rem;margin-bottom:6px}
+.review-item .ra{font-size:1rem;line-height:1.5}
+.review-item .ra:empty::before{content:"（記録なし）";color:var(--muted)}
+.stats{display:flex;gap:12px;margin:4px 0 22px}
+.stat{flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center}
+.stat .num{font-family:var(--display);font-weight:700;font-size:1.8rem;color:var(--cyan)}
+.stat .lbl{font-size:.74rem;color:var(--muted);margin-top:2px}
+
+footer{margin-top:auto;padding-top:26px;text-align:center;color:var(--muted);font-size:.72rem}
+
+@media (max-width:480px){
+  h1{font-size:1.8rem}
+  .card{padding:20px}
+  .bubble .q-text{font-size:1.18rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+
+<div class="wrap">
+  <div class="brand">
+    <span class="logo"><b>◇</b> Speaking Quest</span>
+    <span class="tag" id="modeTag">英会話 / Speaking</span>
+  </div>
+
+  <!-- ① タイトル -->
+  <section class="screen" id="screen-start">
+    <div class="card">
+      <div class="eyebrow">Talk with an ALT from Colombia</div>
+      <h1>日本の文化を<br>英語で伝えよう</h1>
+      <p class="lead">コロンビアから来たALTの <b>Sofía</b> に、日本のことを英語で紹介します。話すと Sofía が英語で追加の質問をしてくれます。テーマを1つ選んで、自由に話してみましょう。</p>
+      <div class="alt-intro">
+        <div class="alt-avatar">🧑🏻‍🏫</div>
+        <div class="who">Sofía <span style="font-size:.9em">🇨🇴</span>
+          <small>Your ALT from Colombia</small>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="toTopics">はじめる →</button>
+    </div>
+  </section>
+
+  <!-- ② テーマ選択 -->
+  <section class="screen hidden" id="screen-topic">
+    <div class="card">
+      <div class="eyebrow">Choose your topic</div>
+      <h1 style="font-size:1.6rem">何について話す？</h1>
+      <p class="lead">Sofía に紹介したい日本の文化を1つ選びましょう。</p>
+      <div class="topic-grid" id="topicGrid"></div>
+    </div>
+  </section>
+
+  <!-- ③ 会話 -->
+  <section class="screen hidden" id="screen-conv">
+    <div class="card">
+      <div class="conv-top">
+        <div class="alt-avatar">🧑🏻‍🏫</div>
+        <div class="name">Sofía <small>from Colombia 🇨🇴</small></div>
+      </div>
+      <div class="progress"><i id="bar"></i></div>
+
+      <div class="bubble">
+        <div class="q-label" id="qLabel">Question 1</div>
+        <div class="q-text" id="qText">…</div>
+      </div>
+      <div class="q-tools">
+        <button class="chip" id="repeatBtn">🔊 もう一度聞く</button>
+        <button class="chip" id="slowBtn">🐢 ゆっくり</button>
+      </div>
+
+      <div class="mic-stage">
+        <button class="mic-btn" id="micBtn" aria-label="話す">
+          <span class="ring"></span><span class="ring"></span><span class="ring"></span>
+          🎤
+        </button>
+        <div class="mic-label" id="micLabel">タップして英語で話す</div>
+      </div>
+
+      <div class="transcript" id="transcript"></div>
+
+      <!-- マイクが使えない環境用：キーボード入力 -->
+      <div class="type-fallback hidden" id="typeFallback">
+        <textarea id="typeInput" placeholder="英語で入力してください（例: My favorite anime is ...）"></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="skipBtn">スキップ</button>
+        <button class="btn btn-coral hidden" id="nextBtn">次へ →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ 結果 -->
+  <section class="screen hidden" id="screen-end">
+    <div class="card">
+      <div class="eyebrow">Great job!</div>
+      <h1 style="font-size:1.7rem">よく話せました 🎉</h1>
+      <p class="lead">Sofía とのやり取りをふり返ってみましょう。</p>
+      <div class="stats">
+        <div class="stat"><div class="num" id="statTurns">0</div><div class="lbl">話したやり取り</div></div>
+        <div class="stat"><div class="num" id="statWords">0</div><div class="lbl">話した語数（目安）</div></div>
+      </div>
+      <div id="reviewList"></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="againBtn">同じテーマでもう一度</button>
+        <button class="btn btn-primary" id="changeBtn">テーマを変える</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>Speaking Quest · Web Speech API · マイク使用時は Chrome 推奨</footer>
+</div>
+
+<script>
+/* =====================================================================
+   シナリオ（=会話の台本）
+   ここを書き換えれば内容を自由に差し替えられます。
+   - text   : Sofía が話す英語の質問
+   - branch : 生徒の答えに keywords が含まれたとき、次に差し込む質問
+   ===================================================================== */
+const SCENARIOS = {
+  anime: {
+    en:"Anime", jp:"アニメ", ico:"🎬",
+    questions:[
+      { text:"Hi! I'm Sofía from Colombia. So, you want to tell me about Japanese anime? Cool! What is your favorite anime?",
+        branch:{ keywords:["character","favorite character","love"], text:"Who is your favorite character? And why do you like them?" } },
+      { text:"Nice! Can you tell me the story? What happens in it?" },
+      { text:"Do many students in Japan watch anime? When do you usually watch it?" },
+      { text:"I really want to watch it now! Last question: why do you think anime is popular all over the world?" }
+    ]
+  },
+  lunch: {
+    en:"School Lunch", jp:"給食", ico:"🍱",
+    questions:[
+      { text:"Hi! I'm Sofía from Colombia. In Colombia, we don't have 'kyushoku'. What is school lunch like in Japan?",
+        branch:{ keywords:["milk","drink"], text:"Oh, you drink milk every day? We don't do that in Colombia! What does it taste like?" } },
+      { text:"Interesting! What is your favorite school lunch menu?" },
+      { text:"Who makes the lunch, and who serves it to the students?" },
+      { text:"Wow, the students serve the food themselves? Amazing! Last question: what do you like the most about school lunch?" }
+    ]
+  },
+  konbini: {
+    en:"Convenience Stores", jp:"コンビニ", ico:"🏪",
+    questions:[
+      { text:"Hi! I'm Sofía from Colombia. I hear Japanese convenience stores are amazing! What can you buy there?",
+        branch:{ keywords:["onigiri","rice ball","rice"], text:"Onigiri! I tried one and it was delicious. How do you eat it?" } },
+      { text:"Really? What is your favorite thing to buy at the convenience store?" },
+      { text:"Can you do other things at a konbini, not just shopping?" },
+      { text:"That sounds so convenient! Last question: why do you think konbini are so popular in Japan?" }
+    ]
+  }
+};
+
+/* ===================== 星を散らす ===================== */
+(function(){
+  const s=document.getElementById('stars');
+  for(let i=0;i<46;i++){
+    const d=document.createElement('div');d.className='star';
+    d.style.left=Math.random()*100+'%';d.style.top=Math.random()*100+'%';
+    d.style.animationDelay=(Math.random()*4)+'s';
+    d.style.transform=`scale(${.5+Math.random()*1.4})`;
+    s.appendChild(d);
+  }
+})();
+
+/* ===================== 画面切替 ===================== */
+const screens={start:'screen-start',topic:'screen-topic',conv:'screen-conv',end:'screen-end'};
+function show(name){
+  Object.values(screens).forEach(id=>document.getElementById(id).classList.add('hidden'));
+  document.getElementById(screens[name]).classList.remove('hidden');
+}
+
+/* ===================== 音声合成（Sofíaの声） ===================== */
+let enVoice=null, slow=false;
+function pickVoice(){
+  const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  if(!vs.length) return;
+  enVoice = vs.find(v=>/female|samantha|sofia|google us/i.test(v.name))
+         || vs.find(v=>v.lang==='en-US') || vs[0];
+}
+if('speechSynthesis' in window){
+  pickVoice();
+  speechSynthesis.onvoiceschanged=pickVoice;
+}
+function speak(t){
+  if(!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);
+  u.lang='en-US'; u.rate=slow?0.78:0.95; u.pitch=1.05;
+  if(enVoice)u.voice=enVoice;
+  speechSynthesis.speak(u);
+}
+
+/* ===================== 音声認識（生徒の発話） ===================== */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog=null, micOK=!!SR, listening=false;
+if(SR){
+  recog=new SR();
+  recog.lang='en-US'; recog.interimResults=true; recog.continuous=false; recog.maxAlternatives=1;
+}
+const micBtn=document.getElementById('micBtn');
+const micLabel=document.getElementById('micLabel');
+const transcriptEl=document.getElementById('transcript');
+const typeFallback=document.getElementById('typeFallback');
+const typeInput=document.getElementById('typeInput');
+const nextBtn=document.getElementById('nextBtn');
+
+let finalText='';
+
+function enableMicFallback(msg){
+  micOK=false;
+  micBtn.style.display='none';
+  micLabel.innerHTML=msg||'このブラウザはマイク非対応です。キーボードで入力してください。';
+  typeFallback.classList.remove('hidden');
+  transcriptEl.classList.add('hidden');
+}
+
+if(micOK){
+  recog.onstart=()=>{ listening=true; micBtn.classList.add('listening'); micLabel.innerHTML='<b>聞いています…</b> 話し終えたらもう一度タップ'; };
+  recog.onerror=(e)=>{
+    listening=false; micBtn.classList.remove('listening');
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+      enableMicFallback('マイクが使えませんでした（プレビュー枠やマイク不許可の可能性）。<br>キーボード入力に切り替えます。');
+    }else if(e.error==='no-speech'){
+      micLabel.textContent='聞き取れませんでした。もう一度タップして話してください。';
+    }else{
+      micLabel.textContent='エラー: '+e.error+' — もう一度お試しください。';
+    }
+  };
+  recog.onresult=(e)=>{
+    let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const r=e.results[i];
+      if(r.isFinal) finalText+=r[0].transcript+' ';
+      else interim+=r[0].transcript;
+    }
+    transcriptEl.innerHTML='<span class="you-tag">You</span>'+
+      finalText+'<span class="interim">'+interim+'</span>';
+  };
+  recog.onend=()=>{
+    listening=false; micBtn.classList.remove('listening');
+    if(finalText.trim()){
+      micLabel.textContent='話せました！「次へ」で続けましょう。';
+      revealNext();
+    }else{
+      micLabel.textContent='タップして英語で話す';
+    }
+  };
+  micBtn.addEventListener('click',()=>{
+    if(listening){ recog.stop(); return; }
+    try{ finalText=''; transcriptEl.innerHTML='<span class="you-tag">You</span>'; recog.start(); }
+    catch(err){ /* 連打対策 */ }
+  });
+}else{
+  enableMicFallback('このブラウザは音声認識に対応していません。キーボードで入力してください。');
+}
+
+/* タイプ入力でも「次へ」を出す */
+typeInput.addEventListener('input',()=>{ if(typeInput.value.trim())revealNext(); });
+
+function revealNext(){ nextBtn.classList.remove('hidden'); }
+
+/* ===================== 会話エンジン ===================== */
+let queue=[], idx=0, answers=[], curTopic=null, branchInserted=false, baseTotal=0;
+
+function startTopic(key){
+  curTopic=key;
+  queue = SCENARIOS[key].questions.map(q=>({...q}));
+  baseTotal=queue.length;
+  idx=0; answers=[]; branchInserted=false;
+  show('conv');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q=queue[idx];
+  document.getElementById('qLabel').textContent='Question '+(idx+1);
+  document.getElementById('qText').textContent=q.text;
+  document.getElementById('bar').style.width=Math.min(100,(idx/baseTotal)*100)+'%';
+  // 入力リセット
+  finalText=''; typeInput.value='';
+  transcriptEl.innerHTML=''; 
+  nextBtn.classList.add('hidden');
+  micLabel.textContent = micOK ? 'タップして英語で話す' : 'キーボードで入力してください';
+  setTimeout(()=>speak(q.text),250);
+}
+
+function recordAnswer(){
+  const said = micOK ? finalText.trim() : typeInput.value.trim();
+  const q=queue[idx];
+  answers.push({q:q.text, a:said});
+  // キーワードに反応して追質問を差し込む
+  if(q.branch && !branchInserted){
+    const low=said.toLowerCase();
+    if(q.branch.keywords.some(k=>low.includes(k.toLowerCase()))){
+      queue.splice(idx+1,0,{text:q.branch.text});
+      branchInserted=true;
+    }
+  }
+}
+
+document.getElementById('nextBtn').addEventListener('click',()=>{
+  recordAnswer();
+  idx++;
+  if(idx>=queue.length) endSession();
+  else renderQuestion();
+});
+document.getElementById('skipBtn').addEventListener('click',()=>{
+  recordAnswer();
+  idx++;
+  if(idx>=queue.length) endSession();
+  else renderQuestion();
+});
+
+/* ===================== 結果 ===================== */
+function endSession(){
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  const spoken=answers.filter(a=>a.a);
+  const words=spoken.reduce((n,a)=>n+a.a.split(/\s+/).filter(Boolean).length,0);
+  document.getElementById('statTurns').textContent=spoken.length;
+  document.getElementById('statWords').textContent=words;
+  const list=document.getElementById('reviewList');
+  list.innerHTML='';
+  answers.forEach(a=>{
+    const d=document.createElement('div');d.className='review-item';
+    d.innerHTML='<div class="rq">'+escapeHtml(a.q)+'</div><div class="ra">'+escapeHtml(a.a)+'</div>';
+    list.appendChild(d);
+  });
+  show('end');
+}
+function escapeHtml(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* ===================== テーマカード生成 ===================== */
+const grid=document.getElementById('topicGrid');
+Object.entries(SCENARIOS).forEach(([key,s])=>{
+  const b=document.createElement('button');b.className='topic';
+  b.innerHTML='<span class="ico">'+s.ico+'</span><span><span class="t-en">'+s.en+'</span><span class="t-jp">'+s.jp+'</span></span>';
+  b.addEventListener('click',()=>startTopic(key));
+  grid.appendChild(b);
+});
+
+/* ===================== ナビ・ツール ===================== */
+document.getElementById('toTopics').addEventListener('click',()=>show('topic'));
+document.getElementById('repeatBtn').addEventListener('click',()=>speak(queue[idx].text));
+document.getElementById('slowBtn').addEventListener('click',function(){
+  slow=!slow; this.classList.toggle('on',slow); speak(queue[idx].text);
+});
+document.getElementById('againBtn').addEventListener('click',()=>startTopic(curTopic));
+document.getElementById('changeBtn').addEventListener('click',()=>show('topic'));
+
+show('start');
+</script>
+</body>
+</html>
